@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head> <meta charset="UTF-8">
+        <title>Favorite Movies</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="styles.css" rel="stylesheet">
+
+        <script src="movie-data.js"></script>
+        <script src="favorites.js" defer></script> <!-- loads external JavaScript file -->
+    </head>
+
+    <body>
+        <!-- HEADER AND NAVIGATIONAL BAR -->
+        <header> <!-- start of header-->
+            <div id="page-header">
+                <h1>MAC Cinema</h1>
+                <img src="images/CinemaLogo.PNG" alt="MAC Cinema Logo" class="header-image">
+
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Movies</a></li>
+                    <li><a href="favorites.html">Favorites</a></li>
+                    <li><a href="login.html">Account</a></li>
+                    <li><a href="account.html">Settings</a></li>
+                </ul>
+            </nav>
+        </header> <!-- end of header-->
+        
+        <main> <!--start of main-->
+
+            <!-- GENRE FILTER AND MOVIE BROWSER -->
+            <section class="favorites-section">
+                <h2>Select Your Favorites Movies</h2>
+                <p class="section-subtitle">Filter by genre and save movies to get personalized recommendations.</p>
+
+                <!-- Genre Filter Buttons (populated dynamically from movie-data.js) -->
+                <div id="genre-filters" class="genre-filter-bar" role="group" aria-label="Filter movies by genre"></div>
+                
+                <!-- Filtered Movie Cards -->
+                <div id="browse-movies-grid" class="favorites-grid"></div>
+            </section>
+            
+            <!-- 2. USER'S SAVED FAVORITES -->
+             <section class="favorites-section">
+                <h2>My Saved Favorites (<span id="fav-count">0</span>)</h2>
+                <div id="saved-favorites-grid" class="favorites-grid" aria-live="polite"></div>
+            </section>
+            
+            <!-- 3. GENRE-BASED RECOMMENDATIONS -->
+            <section class="favorites-section">
+                <h2>Recommended For You</h2>
+                <p id="rec-reason" class="section-subtitle">Favorite a movie above to unlock recommendations tailored to your taste!</p>
+                <div id="recommendations-grid" class="favorites-grid" aria-live="polite"></div>
+            </section>
+                
+            
+        </main> <!--end of main-->
+        
+        <footer>Copyright 2026</footer>
+      
+    </body>
+</html>

@@ -70,6 +70,79 @@ const moviesNowShowing = [
   
     ];
 
+    const moviesPrevShown = [
+      {
+        id: 'hail-mary', 
+        title: 'Project Hail Mary',
+        genre: 'Sci-Fi',
+        image: 'images/',
+      },
+
+      {
+        id: 'mario-galaxy', 
+        title: 'The Super Mario Galaxy Movie',
+        genre: 'Animation',
+        image: 'images/',
+      },
+
+      {
+        id: 'michael', 
+        title: 'Michael',
+        genre: 'Music/Drama',
+        image: 'images/',
+      },
+
+      {
+        id: 'obsession', 
+        title: 'Obsession',
+        genre: 'Horror',
+        image: 'images/',
+      },
+
+      {
+        id: 'mando', 
+        title: 'Star Wars: The Mandalorian and Grogu',
+        genre: 'Sci-Fi/Adventure',
+        image: 'images/',
+      },
+
+      {
+        id: 'backrooms', 
+        title: 'Backrooms',
+        genre: 'Sci-Fi/Horror',
+        image: 'images/',
+      },
+
+      {
+        id: 'odyssey', 
+        title: 'The Odyssey',
+        genre: 'Action/Adventure',
+        image: 'images/',
+      },
+
+      {
+        id: 'spider-man', 
+        title: 'Spider-Man: Brand New Day',
+        genre: 'Action/Superhero',
+        image: 'images/',
+      },
+
+      {
+        id: 'island', 
+        title: 'Forgotten Island',
+        genre: 'Animation',
+        image: 'images/',
+      },
+
+      {
+        id: 'wild-horse', 
+        title: 'Wild Horse Nine',
+        genre: 'Dark Comedy/Drama',
+        image: 'images/',
+      }
+
+    ]
+
     const moviesSoon =[
       {
         id: 'behemoth', 
