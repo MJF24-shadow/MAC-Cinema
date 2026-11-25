@@ -1,23 +1,26 @@
-document.addEventListener("DOMContentLoaded", () => {
-    
+// dynamically generates movie cards in main menu
+document.addEventListener("DOMContentLoaded", () => { // waits for html page to load before looking for ids
+    // defines movie grid where movies currently in theaters are displayed
     const movieTheaterGrid = document.getElementById('movies-theatres-grid');
     
 
     // Renders all movie cards dynamically (Movies Now Showing)
-    if (movieTheaterGrid && typeof moviesNowShowing !== "undefined"){
-      moviesNowShowing.forEach(movie => {
+    if (movieTheaterGrid && typeof moviesNowShowing !== "undefined"){ // safety guard, checks if container exists and data is loaded
+      moviesNowShowing.forEach(movie => { // loops to generate card for each movie
         const card = document.createElement('article');
         card.className = 'movie-card';
         
+        // displays html content
         card.innerHTML = `
         <h3>${movie.title}</h3>
         <img src="${movie.image}" alt="${movie.title} poster" class="movie-poster"> 
         <div class="movie-card-content">
         <p class="movie-meta">${movie.genre} • ${movie.duration}</p>
         <a href="booking.html?movie=${movie.id}" class="book-link-btn">View Showtimes</a>
-        </div>`;
+        </div>`; // link to booking.html to view showtimes
         
       
+        // makes card clickable
         card.addEventListener("click", (e) => {
           if (e.target.tagName !== "A") {
             window.location.href = `booking.html?movie=${movie.id}`;
@@ -25,10 +28,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
         
+        // adds card to movie grid
         movieTheaterGrid.appendChild(card);
       });
     }
 
+    // applies same logic to Movies Coming Soon section
+
+    // defines movie grid where movies coming soon are displayed
     const movieSoonGrid = document.getElementById('movies-soon-grid');
 
     // Renders all movie cards dynamically (Movies Coming Soon)

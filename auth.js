@@ -54,9 +54,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return; // stops execution if invalid data
             }
 
-            // TODO FOR FLASK
+            // FLASK API call
             try {
-                const res = await fetch("/api/login", {
+                const res = await fetch("/api/login", { // fetches data from web server
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "same-origin",
@@ -64,6 +64,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
                 const data = await res.json();
 
+                // returns error status
                 if (!res.ok) {
                     displayMessages(errorMessage, data.errors || ["- Invalid email or password."]);
                     return;

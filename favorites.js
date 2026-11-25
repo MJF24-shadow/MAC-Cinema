@@ -1,5 +1,6 @@
-document.addEventListener("DOMContentLoaded", () => {
-    
+document.addEventListener("DOMContentLoaded", async () => {
+  
+  // DOM elements references
   const genreFiltersEl = document.getElementById("genre-filters");
   const browseGrid = document.getElementById("browse-movies-grid");
   const savedGrid = document.getElementById("saved-favorites-grid");
@@ -10,25 +11,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!browseGrid || typeof moviesNowShowing === "undefined") return;
 
-  // 1. AUTHENTICATION CHECK: Load signed-in user from localStorage
-  let users = JSON.parse(localStorage.getItem("users")) || [];
-  const currentEmail = localStorage.getItem("currentUserEmail");
-  const userIndex = users.findIndex((u) => u.email === currentEmail);
-
-  // Redirect to login if no user is signed in
-  if (userIndex === -1) {
-    window.location.href = "login.html";
+  // AUTHENTICATION CHECK: checks if user via Flask 
+  let currentUser = null;
+  try {
+    const res = await fetch("/api/account", { credentials: "same-origin" });
+    if (!res.ok) {
+      window.location.href = "login.html";
+      return;
+    }
+    currentUser = await res.json();
+  } catch (err) {
+    window.location.href = "login.html"; //returns to login page if not signed in
     return;
   }
 
-  // Ensure the user object has a favorites array initialized
-  if (!Array.isArray(users[userIndex].favorites)) {
-    users[userIndex].favorites = [];
-    localStorage.setItem("users", JSON.stringify(users));
-  }
-
   if (userGreetingEl) {
-    userGreetingEl.textContent = `Showing favorites and recommendations for ${users[userIndex].firstName} ${users[userIndex].lastName}`;
+    userGreetingEl.textContent = `Showing favorites and recommendations for ${currentUser.firstName} ${currentUser.lastName}`;
   }
 
   // Combine Now Showing and Coming Soon movies into one catalog
@@ -39,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : [];
   const allMovies = [...nowShowingTagged, ...comingSoonTagged];
 
+  // gets genre of movie
   function getGenres(movie) {
     return movie.genre.split("/").map((g) => g.trim());
   }
@@ -46,24 +45,53 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeGenre = "All";
   let favoriteIds = users[userIndex].favorites;
 
-  // 2. SAVE FAVORITES TO THE SIGNED-IN USER'S ACCOUNT
-  // (TODO: Replace with fetch("/api/favorites", { method: "PUT", ... }) when Flask backend is connected)
-  function saveUserFavorites() {
-    users[userIndex].favorites = favoriteIds;
-    localStorage.setItem("users", JSON.stringify(users));
+  // SAVE FAVORITES TO THE SIGNED-IN USER'S ACCOUNT
+  // fetch("/api/favorites", { method: "PUT", ... }) when Flask backend is connected
+  async function saveUserFavorites() {
+    if (errorBannerEl) errorBannerEl.hidden = true;
+
+    try {
+      const res = await fetch("/api/favorites", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ favorites: favoriteIds })
+      });
+
+      if (res.status === 401) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      if (!res.ok) {
+        const data = await res.json();
+        if (errorBannerEl) {
+          errorBannerEl.textContent = data.errors ? data.errors.join(" ") : "Could not save favorites.";
+          errorBannerEl.hidden = false;
+        }
+      }
+    } catch (err) {
+      if (errorBannerEl) {
+        errorBannerEl.textContent = "Server error while saving favorites.";
+        errorBannerEl.hidden = false;
+      }
+    }
+   
   }
 
-  function toggleFavorite(movieId) {
+
+  async function toggleFavorite(movieId) {
     if (favoriteIds.includes(movieId)) {
       favoriteIds = favoriteIds.filter((id) => id !== movieId);
     } else {
       favoriteIds.push(movieId);
     }
-    saveUserFavorites();
+    // updates UI right away, then sync with Flask
     renderAll();
+    await saveUserFavorites();
   }
 
-  // 3. Build Genre Filter Buttons
+  // generates genre Filter Buttons
   function renderGenreButtons() {
     const genreSet = new Set(["All"]);
     allMovies.forEach((movie) => {
@@ -120,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return card;
   }
 
-  // 4. Render Browse Grid
+  // displays movie grids
   function renderBrowseGrid() {
     browseGrid.innerHTML = "";
     const filtered =
@@ -133,27 +161,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 5. Render Saved Favorites Grid
+  // displays saved favorites grid
   function renderSavedFavorites() {
     savedGrid.innerHTML = "";
     const savedMovies = allMovies.filter((m) => favoriteIds.includes(m.id));
     favCountEl.textContent = savedMovies.length;
 
+    // displays message if no favorites are chosen yet
     if (savedMovies.length === 0) {
       savedGrid.innerHTML =
-        '<p class="empty-msg">You haven\'t added any favorites yet. Click "Add to Favorites" on any movie above!</p>';
+        '<p class="empty-msg">You haven\'t added any favorites yet. Click "Add to Favorites" to add a movie.</p>';
       return;
     }
 
+    // adds card for each saved movie
     savedMovies.forEach((movie) => {
       savedGrid.appendChild(createMovieCard(movie));
     });
   }
 
-  // 6. Render Genre-Based Recommendations
+  // displays Genre-Based Recommendations
   function renderRecommendations() {
     recGrid.innerHTML = "";
-    const savedMovies = allMovies.filter((m) => favoriteIds.includes(m.id));
+    const savedMovies = allMovies.filter((m) => favoriteIds.includes(m.id)); // filters for favorite movies
 
     if (savedMovies.length === 0) {
       recReasonEl.textContent =
@@ -161,28 +191,30 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    // loops through favorite movies, counts how many times genre appears
     const genreScores = {};
     savedMovies.forEach((movie) => {
       getGenres(movie).forEach((g) => {
-        genreScores[g] = (genreScores[g] || 0) + 1;
+        genreScores[g] = (genreScores[g] || 0) + 1; // increments count when genre is seen
       });
     });
 
     const recommendations = allMovies
-      .filter((movie) => !favoriteIds.includes(movie.id))
+      .filter((movie) => !favoriteIds.includes(movie.id)) //filters movies already favorited
       .map((movie) => {
         const matchedGenres = getGenres(movie).filter((g) => genreScores[g]);
         const score = matchedGenres.reduce((sum, g) => sum + genreScores[g], 0);
         return { movie, matchedGenres, score };
       })
-      .filter((entry) => entry.score > 0)
-      .sort((a, b) => b.score - a.score);
+      .filter((entry) => entry.score > 0) //removes movies with score 0
+      .sort((a, b) => b.score - a.score);//sorts recommendations
 
     const topGenres = Object.keys(genreScores).sort(
       (a, b) => genreScores[b] - genreScores[a]
     );
     recReasonEl.textContent = `Because you like ${topGenres.join(", ")}:`;
 
+    //displays message if all movies are favorted
     if (recommendations.length === 0) {
       recGrid.innerHTML =
         '<p class="empty-msg">You\'ve already favorited all movies matching your top genres!</p>';

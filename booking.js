@@ -1,5 +1,7 @@
+// generates showtimes, theater map and booking form for selected movie
+
 document.addEventListener("DOMContentLoaded", () => {
-    // reads movie parameter from url
+    // reads movie parameter from url (ex: movie=clayface)
     const parameters = new URLSearchParams(window.location.search);
     const movieId = parameters.get("movie");
 
@@ -51,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
     movieDesc.textContent = movie.description;
     moviePoster.src = movie.image;
     moviePoster.alt = `${movie.title} Poster`;
-    moviePoster.hidden = false;
+    moviePoster.hidden = false; // prevents broken image display while page is loading
 
     // renders showtime buttons
     movie.showtimes.forEach((time) => {
@@ -65,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // highlights only selected showtime button
             document.querySelectorAll(".showtime-btn").forEach((b) => b.classList.remove("active"));
 
+            // highlights current active showtime
             btn.classList.add("active");
 
 
@@ -81,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
             formShowtime.value =selectedShowtime;
             showtimeBanner.textContent = `Showtime: ${selectedShowtime} - $${movie.price.toFixed(2)} / ticket`;
 
-            // generates seat grid for this showtie and reveal section
+            // generates seat grid for this showtime and reveal section
             renderSeatMap(movie, selectedShowtime);
             seatSelection.hidden = false;
             seatSelection.scrollIntoView({ behavior: "smooth"});
@@ -94,10 +97,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // generates interactive map
     function renderSeatMap(selectedMovie, showtime){
         seatMap.innerHTML = "";
-        const rows = ["A", "B", "C", "D", "E", "F"];
-        const cols = 10;
-        const occupied = [];
+        const rows = ["A", "B", "C", "D", "E", "F"]; // 6 rows
+        const cols = 10; // 10 columns
+        const occupied = []; // to be poulated by Flask
 
+        //generates seats while looping through rows
         rows.forEach((row) => {
             for (let col=1; col <= cols; col++) {
                 const seatId = `${row}${col}`;
@@ -109,41 +113,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (occupied.includes(seatId)){
                     seatBtn.classList.add("occupied");
-                    seatBtn.disabled = true;
+                    seatBtn.disabled = true; // disables button if seat is already occupied
                     seatBtn.setAttribute("aria-label", `Seat ${seatId} (Occupied)`);
 
                 } else {
                     seatBtn.setAttribute("aria-label", `Seat ${seatId} (Available)`);
                     seatBtn.setAttribute("aria-pressed", "false");
                     seatBtn.addEventListener("click", () => toggleSeat(seatBtn, seatId));
-
                 }
 
                 seatMap.appendChild(seatBtn);
-
             }
-
         });
     }
 
-    // toggles seat selection and live running total
+    // toggles seat selection and live running total in booking form
     function toggleSeat(seatBtn, seatId){
+
+        //checks if seat is already selected through index search
         const index = selectedSeats.indexOf(seatId);
 
-        if (index > -1){
+        if (index > -1){ // unselect seat
             selectedSeats.splice(index, 1);
             seatBtn.classList.remove("selected");
             seatBtn.setAttribute("aria-pressed", "false");
         } else {
-            selectedSeats.push(seatId);
+            selectedSeats.push(seatId); // select seat, add to array
             seatBtn.classList.add("selected");
             seatBtn.setAttribute("aria-pressed", "true");
         }
-
         updateSummary();
     }
 
-    // updates summary
+    // updates summary (seats, live running total)
     function updateSummary(){
         if (selectedSeats.length === 0){
             seatSelectedList.textContent = "None";

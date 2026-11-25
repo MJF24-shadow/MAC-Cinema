@@ -217,7 +217,7 @@ def update_password():
     users = read_json(USERS_FILE)
     for u in users:
         if u["id"] == user["id"]:
-            u["passwordHash"] = generate_password_hash(new_pass)
+            u["passwordHash"] = generate_password_hash(new_pass, method="pbkdf2:sha256")
             break
 
     write_json(USERS_FILE, users)

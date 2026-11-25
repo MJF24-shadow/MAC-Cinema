@@ -6,5 +6,13 @@
     "email": "jsmith123@email.com",
     "passwordHash": "pbkdf2:sha256:1000000$2gDnIyto260GcVak$cf3c2c9fee65b9e8ed0da4afa0cb423c648b591d3ba5018fc651f4d124cba689",
     "favorites": []
+  },
+  {
+    "id": "usr_1795632067233",
+    "firstName": "James",
+    "lastName": "Bond",
+    "email": "jbond007@outlook.com",
+    "passwordHash": "pbkdf2:sha256:1000000$2MsdX3sPctxBGIUA$4998973f10d5e3534802d12aff9984931cdbf66ebeb6a329a7018a8c2d9b0d4f",
+    "favorites": []
   }
 ]
