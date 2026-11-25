@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
     // RegEx for email and password
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // DISPLAY SUCCESS/ERROR MESSAGE
     function displayMessages(element, messages, isSuccess = false) {
+        if (!element) return;
         element.innerHTML = Array.isArray(messages) ? messages.join("<br>") : messages;
         element.classList.toggle("success-banner", isSuccess);
         element.hidden = false;
@@ -16,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // LOGIN ACCOUNT FORM VALIDATION
     const formLogin = document.getElementById("login-form");
     if (formLogin) {
-        formLogin.addEventListener("submit", function(event){
+        formLogin.addEventListener("submit", async function(event){
 
             // prevents default browser form reload to handle validation
             event.preventDefault();
@@ -54,16 +55,34 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             // TODO FOR FLASK
+            try {
+                const res = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
 
-            window.location.href = "index.html";
+                if (!res.ok) {
+                    displayMessages(errorMessage, data.errors || ["- Invalid email or password."]);
+                    return;
+                }
 
+                displayMessages(errorMessage, ["Signed in successfully! Redirecting..."], true);
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 600);
+            } catch (err) {
+                displayMessages(errorMessage, ["- Could not connect to server. Make sure Flask is running."]);
+            }
         });
     }
 
     // REGISTER ACCOUNT FORM VALIDATION
     const formRegister = document.getElementById("register-form");
     if (formRegister) {
-        formRegister.addEventListener("submit", function(event){
+        formRegister.addEventListener("submit", async function (event){
 
             // prevents default browser form reload to handle validation
             event.preventDefault();
@@ -121,10 +140,27 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             // TODO FOR FLASK
+            try {
+                const res = await fetch("/api/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ firstName, lastName, email, password, passRepeat })
+                });
+                const data = await res.json();
 
-            window.location.href = "index.html";
+                if (!res.ok) {
+                    displayMessages(errorMessage, data.errors || ["- Registration failed."]);
+                    return;
+                }
 
-
+                displayMessages(errorMessage, ["Account created! Redirecting..."], true);
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 600);
+            } catch (err) {
+                displayMessages(errorMessage, ["- Could not connect to server. Make sure Flask is running."]);
+            }
         });
     }
 
@@ -139,90 +175,140 @@ document.addEventListener("DOMContentLoaded", () => {
         const emailInput = document.getElementById("email");
 
         // Fetch current user info from Flask session on page load
-        // TEMP: Pre-fill with placeholder user data until GET /api/account is connected
-        firstNameInput.value = "John";
-        lastNameInput.value = "Smith";
-        emailInput.value = "jsmith123@email.com";
+        try {
+            const res = await fetch("/api/account", { credentials: "same-origin" });
+            if (!res.ok) {
+                window.location.href = "login.html";
+                return;
+            }
+            const currentUser = await res.json();
+            firstNameInput.value = currentUser.firstName;
+            lastNameInput.value = currentUser.lastName;
+            emailInput.value = currentUser.email;
+        } catch (err) {
+            window.location.href = "login.html";
+            return;
+        }
 
         // Handles Profile Update
-        formProfile.addEventListener("submit", function (event) {
-            event.preventDefault();
-            const profileMsg = document.getElementById("profile-error-message");
-            profileMsg.hidden = true;
+        if (formProfile){
+            formProfile.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                const profileMsg = document.getElementById("profile-error-message");
+                profileMsg.hidden = true;
+                
+                let errors = []
+                
+                const firstName = firstNameInput.value.trim();
+                const lastName = lastNameInput.value.trim();
+                const email = emailInput.value.trim().toLowerCase();
+                
+                if (!firstName) errors.push("- First name is required.");
+                if (!lastName) errors.push("- Last name is required.");
+                if (!email) {
+                    errors.push("- Email is required.");
+                } else if (!emailRegex.test(email)) {
+                    errors.push("- Please enter a valid email address (ex: jsmith123@email.com).");
+                }
+                
+                if (errors.length > 0) {
+                    displayMessages(profileMsg, errors);
+                    return;
+                }
+                
+                // fetch("/api/account/profile", ...)
+                try {
+                    const res = await fetch("/api/account/profile", {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ firstName, lastName, email })
+                    });
+                    const data = await res.json();
 
-            let errors = []
+                    if (!res.ok) {
+                        displayMessages(profileMsg, data.errors || ["- Could not update profile."]);
+                        return;
+                    }
 
-            const firstName = firstNameInput.value.trim();
-            const lastName = lastNameInput.value.trim();
-            const email = emailInput.value.trim().toLowerCase();
-
-            if (!firstName) errors.push("- First name is required.");
-            if (!lastName) errors.push("- Last name is required.");
-            if (!email) {
-                errors.push("- Email is required.");
-            } else if (!emailRegex.test(email)) {
-                errors.push("- Please enter a valid email address (ex: jsmith123@email.com).");
-            }
-
-            if (errors.length > 0) {
-                displayMessages(profileMsg, errors);
-                return;
-            }
-
-            // TODO: Replace with fetch("/api/account/profile", ...) once Flask backend is ready
-            displayMessages(profileMsg, ["Profile updated successfully! (Temp frontend preview)"], true);
-            
-        });
+                    displayMessages(profileMsg, [data.message || "Profile updated successfully!"], true);
+                } catch (err) {
+                    displayMessages(profileMsg, ["- Server error while updating profile."]);
+                }   
+            });
+        }
 
         // Handle Password Update
-        formPassword.addEventListener("submit", function (event) {
-            event.preventDefault();
-            const passMsg = document.getElementById("password-error-message");
-            passMsg.hidden = true;
+        if (formPassword){
+            formPassword.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                const passMsg = document.getElementById("password-error-message");
+                passMsg.hidden = true;
+                
+                let errors = [];
+                
+                const currentPassword = document.getElementById("current-password").value.trim();
+                const newPassword = document.getElementById("new-password").value.trim();
+                const passRepeat = document.getElementById("confirm-password").value.trim();
+                
+                if (!currentPassword) errors.push("- Current password is required.");
+                if (!newPassword) {
+                    errors.push("- New password is required.");
+                } else if (!passRegex.test(newPassword)) {
+                    errors.push("- New password must contain at least 8 characters, one lowercase letter, one uppercase letter, one number and one special character.");
+                }
+                
+                if (!passRepeat) {
+                    errors.push("- Please confirm your new password.");
+                } else if (newPassword !== passRepeat) {
+                    errors.push("- New passwords must match.");
+                }
+                
+                if (errors.length > 0) {
+                    displayMessages(passMsg, errors);
+                    return;
+                }
+                
+                //fetch("/api/account/password", ...) once Flask backend is ready
+                try {
+                    const res = await fetch("/api/account/password", {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ currentPassword, newPassword, passRepeat })
+                    });
+                    const data = await res.json();
 
-            let errors = [];
+                    if (!res.ok) {
+                        displayMessages(passMsg, data.errors || ["- Could not update password."]);
+                        return;
+                    }
 
-            const currentPassword = document.getElementById("current-password").value.trim();
-            const newPassword = document.getElementById("new-password").value.trim();
-            const passRepeat = document.getElementById("confirm-password").value.trim();
-            
-            if (!currentPassword) errors.push("- Current password is required.");
-
-            if (!newPassword) {
-                errors.push("- New password is required.");
-            } else if (!passRegex.test(newPassword)) {
-                errors.push("- New password must contain at least 8 characters, one lowercase letter, one uppercase letter, one number and one special character.");
-            }
-
-            if (!passRepeat) {
-                errors.push("- Please confirm your new password.");
-            } else if (newPassword !== passRepeat) {
-                errors.push("- New passwords must match.");
-            }
-
-            if (errors.length > 0) {
-                displayMessages(passMsg, errors);
-                return;
-            }
-
-            // TODO: Replace with fetch("/api/account/password", ...) once Flask backend is ready
-            formPassword.reset();
-            displayMessages(passMsg, ["Password updated successfully! (Temp frontend preview)"], true);
-
-            
-        });
+                    formPassword.reset();
+                    displayMessages(passMsg, [data.message || "Password updated successfully!"], true);
+                } catch (err) {
+                    displayMessages(passMsg, ["- Server error while updating password."]);
+                } 
+            });
+        }
     }
     
 
     // LOGOUT HANDLER
     const logoutLink = document.getElementById("logout-link");
     if (logoutLink) {
-        logoutLink.addEventListener("click", function (event) {
+        logoutLink.addEventListener("click", async function (event) {
             event.preventDefault();
             
             // TODO FOR FLASK
-            window.location.href = "login.html";
+            try {
+                await fetch("/api/logout", {
+                    method: "POST",
+                    credentials: "same-origin"
+                });
+            } finally {
+                window.location.href = "login.html";
+            }
         });
     }
-
 });

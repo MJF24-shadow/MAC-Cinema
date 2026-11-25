@@ -1,0 +1,10 @@
+[
+  {
+    "id": "usr_1795588835663",
+    "firstName": "Jack",
+    "lastName": "Smith",
+    "email": "jsmith123@email.com",
+    "passwordHash": "pbkdf2:sha256:1000000$2gDnIyto260GcVak$cf3c2c9fee65b9e8ed0da4afa0cb423c648b591d3ba5018fc651f4d124cba689",
+    "favorites": []
+  }
+]
