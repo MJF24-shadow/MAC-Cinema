@@ -280,13 +280,12 @@ def create_booking():
     movie_id = data.get("movieId", "").strip()
     showtime = data.get("showtime", "").strip()
     seats = data.get("seats", [])
-    customer_name = data.get("customerName", "").strip()
     customer_email = data.get("customerEmail", "").strip().lower()
 
     if movie_id not in MOVIES or not showtime or not isinstance(seats, list) or len(seats) == 0:
         return jsonify({"error": "Please select a valid movie, showtime, and at least one seat."}), 400
-    if not customer_name or not EMAIL_REGEX.match(customer_email):
-        return jsonify({"error": "Please enter a valid full name and email address."}), 400
+    if not EMAIL_REGEX.match(customer_email):
+        return jsonify({"error": "Please enter a valid email address."}), 400
 
     bookings = read_json(BOOKINGS_FILE)
 
@@ -312,7 +311,6 @@ def create_booking():
         "movieTitle": movie_info["title"],
         "showtime": showtime,
         "seats": sorted(seats),
-        "customerName": customer_name,
         "customerEmail": customer_email,
         "totalPrice": round(len(seats) * movie_info["price"], 2),
     }

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "bk_1796073780489",
+    "userId": "usr_1796052013897",
+    "movieId": "clayface",
+    "movieTitle": "Clayface",
+    "showtime": "18:30",
+    "seats": [
+      "E8",
+      "E9"
+    ],
+    "customerEmail": "anidala2002@hotmail.com",
+    "totalPrice": 28.0
+  },
+  {
+    "id": "bk_1796073887577",
+    "userId": "usr_1796052013897",
+    "movieId": "clayface",
+    "movieTitle": "Clayface",
+    "showtime": "18:30",
+    "seats": [
+      "A7",
+      "A8"
+    ],
+    "customerEmail": "jbond007@outlook.com",
+    "totalPrice": 28.0
+  }
+]

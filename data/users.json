@@ -17,8 +17,8 @@
   },
   {
     "id": "usr_1796052013897",
-    "firstName": "Ben",
-    "lastName": "Kenobi",
+    "firstName": "Anakin",
+    "lastName": "Skywalker",
     "email": "anidala2002@hotmail.com",
     "passwordHash": "pbkdf2:sha256:1000000$znnGjk4vKISzKqNt$3eee0cfad773416c0dc577fa49db1c77db6f859bda406fcecd24d88e44134eed",
     "favorites": [

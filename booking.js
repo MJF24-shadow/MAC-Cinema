@@ -1,6 +1,6 @@
 // generates showtimes, theater map and booking form for selected movie
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     // reads movie parameter from url (ex: movie=clayface)
     const parameters = new URLSearchParams(window.location.search);
     const movieId = parameters.get("movie");
@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const bookingForm = document.getElementById("booking-form");
     const formMovieId = document.getElementById("form-movie-id");
     const formShowtime = document.getElementById("form-showtime");
+    const customerEmailInput = document.getElementById("customer-email");
 
     const errorMessage = document.getElementById("error-message");
 
@@ -43,6 +44,15 @@ document.addEventListener("DOMContentLoaded", () => {
         return
     }
 
+
+    // Helper to display error or success banners
+    function showMessage(messages, isSuccess = false) {
+        if (!errorMessage) return;
+        errorMessage.innerHTML = Array.isArray(messages) ? messages.join("<br>") : messages;
+        errorMessage.classList.toggle("success-banner", isSuccess);
+        errorMessage.hidden = false;
+    }
+
     // variables for current booking session
     let selectedShowtime = "";
     let selectedSeats = [];
@@ -55,6 +65,24 @@ document.addEventListener("DOMContentLoaded", () => {
     moviePoster.alt = `${movie.title} Poster`;
     moviePoster.hidden = false; // prevents broken image display while page is loading
 
+
+    // Fetches occupied seats from Flask and renders the 160-seat J.A. DeSève map
+    async function loadAndRenderSeats(selectedMovie, showtime) {
+        let occupied = [];
+        try {
+            const url = `/api/seats?movie=${encodeURIComponent(selectedMovie.id)}&showtime=${encodeURIComponent(showtime)}`;
+            const res = await fetch(url, { credentials: "same-origin" });
+            if (res.ok) {
+                const data = await res.json();
+                occupied = Array.isArray(data.occupied) ? data.occupied : [];
+            }
+        } catch (err) {
+            showMessage(["- Could not load live seat availability. Make sure Flask is running."]);
+        }
+        renderSeatMap(selectedMovie, showtime, occupied);
+    }
+
+
     // renders showtime buttons
     movie.showtimes.forEach((time) => {
         const btn = document.createElement("button");
@@ -63,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.textContent = time;
 
 
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
             // highlights only selected showtime button
             document.querySelectorAll(".showtime-btn").forEach((b) => b.classList.remove("active"));
 
@@ -78,14 +106,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             errorMessage.innerHTML="";
             errorMessage.hidden = true;
+            errorMessage.classList.remove("success-banner");
 
             // updates hidden form inputs and banner
             formMovieId.value = movie.id;
-            formShowtime.value =selectedShowtime;
+            formShowtime.value = selectedShowtime;
             showtimeBanner.textContent = `Showtime: ${selectedShowtime} - $${movie.price.toFixed(2)} / ticket`;
 
             // generates seat grid for this showtime and reveal section
-            renderSeatMap(movie, selectedShowtime);
+            await loadAndRenderSeats(movie, selectedShowtime);
             seatSelection.hidden = false;
             seatSelection.scrollIntoView({ behavior: "smooth"});
 
@@ -95,11 +124,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // generates interactive map
-    function renderSeatMap(selectedMovie, showtime){
+    function renderSeatMap(selectedMovie, showtime, occupied = []){
         seatMap.innerHTML = "";
-        const rows = ["A", "B", "C", "D", "E", "F"]; // 6 rows
-        const cols = 10; // 10 columns
-        const occupied = []; // to be poulated by Flask
+        const rows = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]; // 10 rows
+        const cols = 16; // 16 columns
+        
 
         //generates seats while looping through rows
         rows.forEach((row) => {
@@ -160,17 +189,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // clent side booking form validation
     if (bookingForm){
-        bookingForm.addEventListener("submit", (event) => {
+        bookingForm.addEventListener("submit", async (event) => {
             // prevents default browser form reload to handle validation
             event.preventDefault();
 
             // assigns variables to input values
-            const customerName = document.getElementById("customer-name").value.trim();
             const customerEmail = document.getElementById("customer-email").value.trim();
             
             // clear previous errors
             errorMessage.innerHTML= "";
             errorMessage.hidden = true;
+            errorMessage.classList.remove("success-banner");
             let errors = [];
 
             // checks if showtime is chosen
@@ -181,11 +210,6 @@ document.addEventListener("DOMContentLoaded", () => {
             // checks if seats are chosen
             if (selectedSeats.length === 0) {
                 errors.push("- Select at least one seat.");
-            }
-
-            // checks if name field is empty
-            if (!customerName) {
-                errors.push("- Full name is required.");
             }
 
             // checks if email field is empty
@@ -201,18 +225,48 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (errors.length > 0){
-                errorMessage.innerHTML = errors.join("<br>"); // displays all errors
-                errorMessage.hidden = false;
+                showMessage(errors) // displays all errors
                 return; // stops execution if invalid data
             }
 
-            // Reset seats and form for next booking
-            selectedSeats = [];
-            updateSummary();
-            bookingForm.reset();
-            renderSeatMap(movie, currentShowtime);
+            try {
+              const res = await fetch("/api/bookings", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  credentials: "same-origin",
+                  body: JSON.stringify({
+                      movieId: movie.id,
+                      showtime: selectedShowtime,
+                      seats: selectedSeats,
+                      customerEmail
+                  })
+              });
 
+              const data = await res.json();
 
+              if (!res.ok) {
+                  showMessage([`- ${data.error || "Could not complete booking."}`]);
+                  await loadAndRenderSeats(movie, selectedShowtime);
+                  selectedSeats = [];
+                  updateSummary();
+                  return;
+              }
+
+              const booked = data.booking;
+              showMessage(
+                  [
+                      `Booking confirmed! (Ref: ${booked.id})`,
+                      `Movie: ${booked.movieTitle} at ${booked.showtime} • Seats: ${booked.seats.join(", ")} • Total: $${booked.totalPrice.toFixed(2)}`
+                  ],
+                  true
+              );
+
+              selectedSeats = [];
+              updateSummary();
+              await loadAndRenderSeats(movie, selectedShowtime);
+          } catch (err) {
+              showMessage(["- Could not connect to server. Make sure Flask is running."]);
+          }
         });
     }
 })

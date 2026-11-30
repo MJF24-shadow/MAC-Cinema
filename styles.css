@@ -76,7 +76,7 @@ footer{
 }
 
 /*----------------------------------- MOVIE CARDS -----------------------------------*/
-#movies-theatres-grid, #movies-soon-grid{
+#movies-theatres-grid, #movies-soon-grid, #browse-movies-grid, #saved-favorites-grid, #recommendations-grid{
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 1.5rem;
@@ -84,7 +84,7 @@ footer{
     margin-top: 1.5rem;
 }
 
-.movie-card{
+.movie-card, .fav-movie-card{
     background-color:#1f214f;
     border: 1px solid #D6A23A;
     border-radius: 5px;
@@ -96,7 +96,7 @@ footer{
     transition: transform 0.2s ease;
 }
 
-.movie-card h3{
+.movie-card h3, .fav-movie-card h3{
     font-size: clamp(1.1rem, 2.5vw, 1.5rem); /*use of clamp() to adjust font size depending on screen size*/
     color: #D6A23A;
     text-align: center;
@@ -111,7 +111,7 @@ footer{
 }
 
 /* Container for text inside the card */
-.movie-card-content {
+.movie-card-content, .fav-card-content {
     padding: 1.2rem;
     display: flex;
     flex-direction: column;
@@ -122,22 +122,23 @@ footer{
 }
 
 
-.movie-card-content p, .movie-card-content a{
+.movie-card-content p, .movie-card-content a, .fav-card-content p, .fav-card-content a{
     font-family: 'Courier New', Courier, monospace;
     color: white;
     font-size: 0.9rem;
     line-height: 1.4;
+
 }
 
-.movie-card-content a:hover{
+.movie-card-content a:hover, .fav-card-content a:hover{
     color:#D6A23A;
 }
 
-.movie-card-content a:active{
+.movie-card-content a:active, .fav-card-content a:active{
     color:red;
 }
 
-.movie-card:hover{
+.movie-card:hover, .fav-movie-card:hover{
     transform: translateY(-5px); /*hover effect*/
 }
 
@@ -240,6 +241,10 @@ footer{
     margin-bottom: 1.5rem;
 }
 
+.venue-note {
+    text-align: center;
+}
+
 /* Seat Legend */
 .seat-legend {
     list-style: none;
@@ -257,6 +262,16 @@ footer{
   font-size: 0.95rem;
   color: #e2e8f0;
 }
+
+#seat-map{
+    display: grid;
+    grid-template-columns: repeat(16, minmax(36px, 44px));
+    justify-content: center;
+    gap: 0.45rem;
+    margin-bottom: 2.25rem;
+    overflow-x: auto; /* Keeps it responsive on mobile screens */
+}
+
 
 .seat-sample {
     display: inline-block;
@@ -295,14 +310,7 @@ footer{
     box-shadow: 0 10px 25px rgba(255, 255, 255, 0.25);
 }
 
-/*Seat grid*/
-.seat-grid{
-    display: grid;
-    grid-template-columns: repeat(10, minmax(34px, 46px));
-    justify-content: center;
-    gap: 0.55rem;
-    margin-bottom: 2.25rem;
-}
+
 
 .seat {
   padding: 0.55rem 0;
