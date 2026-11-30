@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const favCountEl = document.getElementById("fav-count");
   const recReasonEl = document.getElementById("rec-reason");
   const userGreetingEl = document.getElementById("favorites-user-greeting");
+  const errorBannerEl = document.getElementById("favorites-error-message");
 
   if (!browseGrid || typeof moviesNowShowing === "undefined") return;
 
@@ -31,11 +32,20 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Combine Now Showing and Coming Soon movies into one catalog
   const nowShowingTagged = moviesNowShowing.map((m) => ({ ...m, category: "now" }));
+  const prevShownTagged =
+    typeof moviesPrevShown !== "undefined"
+      ? moviesPrevShown.map((m) => ({ ...m, category: "prev" }))
+      : [];
   const comingSoonTagged =
     typeof moviesSoon !== "undefined"
       ? moviesSoon.map((m) => ({ ...m, category: "soon" }))
       : [];
-  const allMovies = [...nowShowingTagged, ...comingSoonTagged];
+
+  // Pool 1: Users pick favorites from Now Showing + Previously Shown
+  const selectableMovies = [...nowShowingTagged, ...prevShownTagged];
+
+  // Pool 2: Users receive recommendations from Now Showing + Coming Soon
+  const recommendableMovies = [...nowShowingTagged, ...comingSoonTagged];
 
   // gets genre of movie
   function getGenres(movie) {
@@ -43,10 +53,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   let activeGenre = "All";
-  let favoriteIds = users[userIndex].favorites;
+  let favoriteIds = Array.isArray(currentUser.favorites) ? currentUser.favorites : [];
 
-  // SAVE FAVORITES TO THE SIGNED-IN USER'S ACCOUNT
-  // fetch("/api/favorites", { method: "PUT", ... }) when Flask backend is connected
+  // SAVE FAVORITES TO THE SIGNED-IN USER'S ACCOUNT/Flask Backend
+  // fetch("/api/favorites", { method: "PUT", ... }) 
   async function saveUserFavorites() {
     if (errorBannerEl) errorBannerEl.hidden = true;
 
@@ -59,14 +69,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
 
       if (res.status === 401) {
-        window.location.href = "login.html";
+        window.location.href = "login.html"; // returns to login page if client error
         return;
       }
 
       if (!res.ok) {
         const data = await res.json();
         if (errorBannerEl) {
-          errorBannerEl.textContent = data.errors ? data.errors.join(" ") : "Could not save favorites.";
+          errorBannerEl.textContent = data.error || (data.errors ? data.errors.join(" ") : "Could not save favorites.");
           errorBannerEl.hidden = false;
         }
       }
@@ -75,8 +85,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         errorBannerEl.textContent = "Server error while saving favorites.";
         errorBannerEl.hidden = false;
       }
-    }
-   
+    } 
   }
 
 
@@ -94,7 +103,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // generates genre Filter Buttons
   function renderGenreButtons() {
     const genreSet = new Set(["All"]);
-    allMovies.forEach((movie) => {
+    selectableMovies.forEach((movie) => {
       getGenres(movie).forEach((g) => genreSet.add(g));
     });
 
@@ -117,7 +126,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // Helper to create a movie card
-  function createMovieCard(movie) {
+  function createMovieCard(movie, showFavoriteBtn = true) {
     const isFav = favoriteIds.includes(movie.id);
     const card = document.createElement("article");
     card.className = "fav-movie-card";
@@ -127,44 +136,51 @@ document.addEventListener("DOMContentLoaded", async () => {
         ? `<a href="booking.html?movie=${movie.id}" class="card-action-link">Book Tickets</a>`
         : `<a href="${movie.trailer}" target="_blank" rel="noopener noreferrer" class="card-action-link">Watch Trailer</a>`;
 
+    
+    const favButtonHTML = showFavoriteBtn
+      ? `<button type="button" class="fav-toggle-btn ${isFav ? "favorited" : ""}" aria-pressed="${isFav}">
+           ${isFav ? "★ Favorited" : "☆ Add to Favorites"}
+         </button>`
+      : "";
+
     card.innerHTML = `
+      <h3>${movie.title}</h3>
       <img src="${movie.image}" alt="${movie.title} Poster" class="movie-poster">
-      <div class="fav-card-body">
-        <h3>${movie.title}</h3>
-        <p class="fav-card-meta">${movie.genre} • ${movie.category === "now" ? movie.duration : "Releases " + movie.release}</p>
+      <div class="fav-card-content">
+        <p class="fav-card-meta">${movie.genre}</p>
         <div class="fav-card-buttons">
-          <button type="button" class="fav-toggle-btn ${isFav ? "favorited" : ""}" aria-pressed="${isFav}">
-            ${isFav ? "★ Favorited" : "☆ Add to Favorites"}
-          </button>
+          ${favButtonHTML}
           ${actionLink}
         </div>
       </div>
     `;
-
-    card.querySelector(".fav-toggle-btn").addEventListener("click", () => {
-      toggleFavorite(movie.id);
-    });
-
+    
+    const favBtn = card.querySelector(".fav-toggle-btn");
+    if (favBtn) {
+      favBtn.addEventListener("click", () => {
+        toggleFavorite(movie.id);
+      });
+    }
     return card;
   }
 
-  // displays movie grids
+  // displays browse movie grids
   function renderBrowseGrid() {
     browseGrid.innerHTML = "";
     const filtered =
       activeGenre === "All"
-        ? allMovies
-        : allMovies.filter((m) => getGenres(m).includes(activeGenre));
+        ? selectableMovies
+        : selectableMovies.filter((m) => getGenres(m).includes(activeGenre));
 
     filtered.forEach((movie) => {
-      browseGrid.appendChild(createMovieCard(movie));
+      browseGrid.appendChild(createMovieCard(movie, true));
     });
   }
 
   // displays saved favorites grid
   function renderSavedFavorites() {
     savedGrid.innerHTML = "";
-    const savedMovies = allMovies.filter((m) => favoriteIds.includes(m.id));
+    const savedMovies = selectableMovies.filter((m) => favoriteIds.includes(m.id));
     favCountEl.textContent = savedMovies.length;
 
     // displays message if no favorites are chosen yet
@@ -176,14 +192,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // adds card for each saved movie
     savedMovies.forEach((movie) => {
-      savedGrid.appendChild(createMovieCard(movie));
+      savedGrid.appendChild(createMovieCard(movie, true));
     });
   }
 
   // displays Genre-Based Recommendations
   function renderRecommendations() {
     recGrid.innerHTML = "";
-    const savedMovies = allMovies.filter((m) => favoriteIds.includes(m.id)); // filters for favorite movies
+    const savedMovies = selectableMovies.filter((m) => favoriteIds.includes(m.id)); // filters for favorite movies
 
     if (savedMovies.length === 0) {
       recReasonEl.textContent =
@@ -199,7 +215,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     });
 
-    const recommendations = allMovies
+    const recommendations = recommendableMovies
       .filter((movie) => !favoriteIds.includes(movie.id)) //filters movies already favorited
       .map((movie) => {
         const matchedGenres = getGenres(movie).filter((g) => genreScores[g]);
@@ -214,7 +230,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
     recReasonEl.textContent = `Because you like ${topGenres.join(", ")}:`;
 
-    //displays message if all movies are favorted
+    //displays message if all movies are favorited
     if (recommendations.length === 0) {
       recGrid.innerHTML =
         '<p class="empty-msg">You\'ve already favorited all movies matching your top genres!</p>';
@@ -222,11 +238,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     recommendations.forEach(({ movie, matchedGenres }) => {
-      const card = createMovieCard(movie);
+     
+      const isSelectable = movie.category !== "soon";
+      const card = createMovieCard(movie, isSelectable);
+
       const badge = document.createElement("span");
       badge.className = "match-badge";
       badge.textContent = `Matches: ${matchedGenres.join(", ")}`;
-      card.querySelector(".fav-card-body").prepend(badge);
+      card.querySelector(".fav-card-content").prepend(badge);
       recGrid.appendChild(card);
     });
   }

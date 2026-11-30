@@ -5,8 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link href="styles.css" rel="stylesheet">
 
-        <script src="movie-data.js"></script>
+        <script src="movie-data.js" defer></script>
+        <script src="auth.js" defer></script>
         <script src="favorites.js" defer></script> <!-- loads external JavaScript file -->
+
     </head>
 
     <body>
@@ -30,6 +32,7 @@
         <main> <!--start of main-->
 
             <!-- GENRE FILTER AND MOVIE BROWSER -->
+            <div id="favorites-error-message" class="auth-error-msg" hidden></div>
             <section class="favorites-section">
                 <h2>Select Your Favorites Movies</h2>
                 <p class="section-subtitle">Filter by genre and save movies to get personalized recommendations.</p>

@@ -75,70 +75,70 @@ const moviesNowShowing = [
         id: 'hail-mary', 
         title: 'Project Hail Mary',
         genre: 'Sci-Fi',
-        image: 'images/',
+        image: 'images/hail-mary.jpg',
       },
 
       {
         id: 'mario-galaxy', 
         title: 'The Super Mario Galaxy Movie',
         genre: 'Animation',
-        image: 'images/',
+        image: 'images/mario-galaxy.jpg',
       },
 
       {
         id: 'michael', 
         title: 'Michael',
         genre: 'Music/Drama',
-        image: 'images/',
+        image: 'images/michael.jpg',
       },
 
       {
         id: 'obsession', 
         title: 'Obsession',
         genre: 'Horror',
-        image: 'images/',
+        image: 'images/obsession.jpg',
       },
 
       {
         id: 'mando', 
         title: 'Star Wars: The Mandalorian and Grogu',
         genre: 'Sci-Fi/Adventure',
-        image: 'images/',
+        image: 'images/mando.jpg',
       },
 
       {
         id: 'backrooms', 
         title: 'Backrooms',
         genre: 'Sci-Fi/Horror',
-        image: 'images/',
+        image: 'images/backrooms.jpg',
       },
 
       {
         id: 'odyssey', 
         title: 'The Odyssey',
         genre: 'Action/Adventure',
-        image: 'images/',
+        image: 'images/odyssey.jpg',
       },
 
       {
         id: 'spider-man', 
         title: 'Spider-Man: Brand New Day',
         genre: 'Action/Superhero',
-        image: 'images/',
+        image: 'images/spider-man.jpg',
       },
 
       {
         id: 'island', 
         title: 'Forgotten Island',
         genre: 'Animation',
-        image: 'images/',
+        image: 'images/island.jpg',
       },
 
       {
         id: 'wild-horse', 
         title: 'Wild Horse Nine',
-        genre: 'Dark Comedy/Drama',
-        image: 'images/',
+        genre: 'Comedy/Thriller',
+        image: 'images/wild-horse.jpg',
       }
 
     ]
