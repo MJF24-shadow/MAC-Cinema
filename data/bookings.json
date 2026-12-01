@@ -13,14 +13,53 @@
     "totalPrice": 28.0
   },
   {
-    "id": "bk_1796073887577",
+    "id": "bk_1796147815210",
     "userId": "usr_1796052013897",
     "movieId": "clayface",
     "movieTitle": "Clayface",
     "showtime": "18:30",
     "seats": [
+      "D6",
+      "D7"
     ],
-    "customerEmail": "jbond007@outlook.com",
+    "customerEmail": "anidala2002@hotmail.com",
     "totalPrice": 28.0
+  },
+  {
+    "id": "bk_1796149713373",
+    "userId": "usr_1796052013897",
+    "movieId": "ebenezer",
+    "movieTitle": "Ebenezer",
+    "showtime": "14:00",
+    "seats": [
+      "H7",
+      "H8"
+    ],
+    "customerEmail": "anidala2002@hotmail.com",
+    "totalPrice": 28.0
+  },
+  {
+    "id": "bk_1796149768690",
+    "userId": "usr_1796052013897",
+    "movieId": "ebenezer",
+    "movieTitle": "Ebenezer",
+    "showtime": "16:30",
+    "seats": [
+      "G8"
+    ],
+    "customerEmail": "anidala2002@hotmail.com",
+    "totalPrice": 14.0
+  },
+  {
+    "id": "bk_1796149919291",
+    "userId": "usr_1796052013897",
+    "movieId": "clayface",
+    "movieTitle": "Clayface",
+    "showtime": "21:15",
+    "seats": [
+      "C7"
+    ],
+    "customerEmail": "anidala2002@hotmail.com",
+    "totalPrice": 14.0
   }
 ]

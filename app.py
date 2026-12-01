@@ -274,6 +274,8 @@ def get_occupied_seats():
     return jsonify({"occupied": occupied}), 200
 
 
+VALID_SEATS = {f"{r}{c}" for r in "ABCDEFGHIJ" for c in range(1, 17)}
+
 @app.post("/api/bookings")
 def create_booking():
     data = request.get_json(silent=True) or {}
@@ -284,8 +286,21 @@ def create_booking():
 
     if movie_id not in MOVIES or not showtime or not isinstance(seats, list) or len(seats) == 0:
         return jsonify({"error": "Please select a valid movie, showtime, and at least one seat."}), 400
+    if any(s not in VALID_SEATS for s in seats):
+        return jsonify({"error": "Invalid seat selection."}), 400
     if not EMAIL_REGEX.match(customer_email):
         return jsonify({"error": "Please enter a valid email address."}), 400
+
+    # Enforce account email match when signed in (and block guests from using registered emails)
+    users = read_json(USERS_FILE)
+    user_id = session.get("user_id")
+    if user_id:
+        current_user = next((u for u in users if u["id"] == user_id), None)
+        if current_user and customer_email != current_user["email"].lower():
+            return jsonify({"error": "Signed-in users must book using their account email."}), 403
+    elif any(u["email"].lower() == customer_email for u in users):
+        return jsonify({"error": "This email belongs to a registered account. Please sign in to book."}), 403
+
 
     bookings = read_json(BOOKINGS_FILE)
 

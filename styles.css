@@ -1,4 +1,8 @@
 
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 body{
     margin: 0;
     padding: 0;
@@ -192,7 +196,7 @@ footer{
     text-align: justify;
 }
 
-.booking-movie-card .movie-poster {
+.booking-movie-card #movie-poster {
     width: 210px;
     height: 310px;
     object-fit: cover;
@@ -203,9 +207,24 @@ footer{
 }
 
 #booking-movie-description {
+    flex: 1;
+    min-width: 0; /* Allows text to shrink properly in flexbox */
     line-height: 1.6;
     color: #e2e8f0;
     margin-bottom: 1.5rem;
+}
+
+@media (max-width: 480px) {
+    #movies-booking-header{
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    #movie-poster {
+        max-width: 220px;
+        width: 100%;
+    }
 }
 
 /*Showtime picker*/
@@ -284,10 +303,12 @@ footer{
 #seat-map{
     display: grid;
     grid-template-columns: repeat(16, minmax(36px, 44px));
-    justify-content: center;
+    justify-content: safe center;
     gap: 0.45rem;
-    margin-bottom: 2.25rem;
+    padding: 0.5rem 0.75rem 1rem;
+    margin-bottom: 1.755rem;
     overflow-x: auto; /* Keeps it responsive on mobile screens */
+    -webkit-overflow-scrolling: touch;
 }
 
 
@@ -361,6 +382,17 @@ footer{
     border-color: #64748b;
     cursor: not-allowed;
     opacity: 0.65;
+}
+
+#booking-form{
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+#customer-email[readonly] {
+    background-color: #1e293b;
+    color: #94a3b8;
+    cursor: not-allowed;
 }
 
 

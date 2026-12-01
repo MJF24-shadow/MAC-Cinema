@@ -44,6 +44,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         return
     }
 
+     // Pre-fill and lock email if user is signed in
+    try {
+        const accountRes = await fetch("/api/account", { credentials: "same-origin" });
+        if (accountRes.ok) {
+            const user = await accountRes.json();
+            if (customerEmailInput) {
+                customerEmailInput.value = user.email;
+                customerEmailInput.readOnly = true;
+                customerEmailInput.title = "Signed-in account email cannot be changed";
+            }
+        }
+    } catch (err) {
+        // Guest checkout is allowed, so leave email editable
+    }
 
     // Helper to display error or success banners
     function showMessage(messages, isSuccess = false) {
