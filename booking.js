@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const bookingForm = document.getElementById("booking-form");
     const formMovieId = document.getElementById("form-movie-id");
     const formShowtime = document.getElementById("form-showtime");
+    const guestPrompt = document.getElementById("guest-booking-prompt");
     const customerEmailInput = document.getElementById("customer-email");
 
     const errorMessage = document.getElementById("error-message");
@@ -44,11 +45,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         return
     }
 
-     // Pre-fill and lock email if user is signed in
+    let isLoggedIn = false;
+    
+
+     // Pre-fill and lock email if user is signed in without blocking guests from viewing showtimes/seat map
     try {
         const accountRes = await fetch("/api/account", { credentials: "same-origin" });
         if (accountRes.ok) {
             const user = await accountRes.json();
+            isLoggedIn = true;
             if (customerEmailInput) {
                 customerEmailInput.value = user.email;
                 customerEmailInput.readOnly = true;
@@ -56,8 +61,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         }
     } catch (err) {
-        // Guest checkout is allowed, so leave email editable
+        isLoggedIn = false;
     }
+
+    if (bookingForm) bookingForm.hidden = !isLoggedIn;
+    if (guestPrompt) guestPrompt.hidden = isLoggedIn;
+
+
 
     // Helper to display error or success banners
     function showMessage(messages, isSuccess = false) {
@@ -270,7 +280,12 @@ document.addEventListener("DOMContentLoaded", async () => {
               showMessage(
                   [
                       `Booking confirmed! (Ref: ${booked.id})`,
-                      `Movie: ${booked.movieTitle} at ${booked.showtime} • Seats: ${booked.seats.join(", ")} • Total: $${booked.totalPrice.toFixed(2)}`
+                      `Movie: ${booked.movieTitle}`,
+                      `Showtime: ${booked.showtime}`,
+                      `Seats: ${booked.seats.join(", ")}`,
+                      `Total: $${booked.totalPrice.toFixed(2)} (pay in person)`,
+                      `Return to <a href="index.html" class="home-link">Main Menu</a>`
+
                   ],
                   true
               );

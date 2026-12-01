@@ -384,6 +384,27 @@ footer{
     opacity: 0.65;
 }
 
+.guest-prompt {
+    max-width: 480px;
+    margin: 1.5rem auto 0;
+    padding: 1rem 1.25rem;
+    text-align: center;
+    background-color: rgba(245, 197, 24, 0.1);
+    border: 1px solid rgba(245, 197, 24, 0.4);
+    border-radius: 8px;
+    color: #e2e8f0;
+}
+
+.guest-prompt a {
+    color: white;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.guest-prompt a:hover {
+    color: #D6A23A;
+}
+
 #booking-form{
     width: 100%;
     max-width: 480px;
