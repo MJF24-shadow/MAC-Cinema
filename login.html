@@ -4,6 +4,7 @@
         <title>Login | Account</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link href="styles.css" rel="stylesheet">
+        <script src="nav.js" defer></script>
         <script src="auth.js" defer></script>
     </head>
 
@@ -18,9 +19,10 @@
             <nav>
                 <ul>
                     <li><a href="index.html">Movies</a></li>
-                    <li><a href="favorites.html">Favorites</a></li>
-                    <li><a href="login.html">Account</a></li>
-                    <li><a href="account.html">Settings</a></li>
+                    <li><a href="favorites.html" data-auth="true" hidden>Favorites</a></li>
+                    <li><a href="account.html" data-auth="true" hidden>Profile</a></li>
+                    <li><a href="login.html" data-guest="true">Account</a></li>
+                    
                 
                 </ul>
             </nav>

@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", async () => {
   
   // DOM elements references
-  const genreFiltersEl = document.getElementById("genre-filters");
   const browseGrid = document.getElementById("browse-movies-grid");
   const savedGrid = document.getElementById("saved-favorites-grid");
   const recGrid = document.getElementById("recommendations-grid");
@@ -52,7 +51,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     return movie.genre.split("/").map((g) => g.trim());
   }
 
-  let activeGenre = "All";
   let favoriteIds = Array.isArray(currentUser.favorites) ? currentUser.favorites : [];
 
   // SAVE FAVORITES TO THE SIGNED-IN USER'S ACCOUNT/Flask Backend
@@ -100,30 +98,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     await saveUserFavorites();
   }
 
-  // generates genre Filter Buttons
-  function renderGenreButtons() {
-    const genreSet = new Set(["All"]);
-    selectableMovies.forEach((movie) => {
-      getGenres(movie).forEach((g) => genreSet.add(g));
-    });
-
-    genreFiltersEl.innerHTML = "";
-    genreSet.forEach((genre) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "genre-btn";
-      if (genre === activeGenre) btn.classList.add("active");
-      btn.textContent = genre;
-
-      btn.addEventListener("click", () => {
-        activeGenre = genre;
-        renderGenreButtons();
-        renderBrowseGrid();
-      });
-
-      genreFiltersEl.appendChild(btn);
-    });
-  }
+  
 
   // Helper to create a movie card
   function createMovieCard(movie, showFavoriteBtn = true) {
@@ -133,13 +108,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const actionLink =
       movie.category === "now"
-        ? `<a href="booking.html?movie=${movie.id}" class="card-action-link">Book Tickets</a>`
-        : `<a href="${movie.trailer}" target="_blank" rel="noopener noreferrer" class="card-action-link">Watch Trailer</a>`;
+        ? `<a href="booking.html?movie=${movie.id}" class="card-action-link">View Showtimes</a>`
+        : `<a href="${movie.trailer}" target="_blank" rel="noopener noreferrer" class="card-action-link">View Trailer</a>`;
 
     
     const favButtonHTML = showFavoriteBtn
       ? `<button type="button" class="fav-toggle-btn ${isFav ? "favorited" : ""}" aria-pressed="${isFav}">
-           ${isFav ? "★ Favorited" : "☆ Add to Favorites"}
+           ${isFav ? "★ Added to Favorites" : "☆ Add to Favorites"}
          </button>`
       : "";
 
@@ -167,12 +142,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // displays browse movie grids
   function renderBrowseGrid() {
     browseGrid.innerHTML = "";
-    const filtered =
-      activeGenre === "All"
-        ? selectableMovies
-        : selectableMovies.filter((m) => getGenres(m).includes(activeGenre));
-
-    filtered.forEach((movie) => {
+    selectableMovies.forEach((movie) => {
       browseGrid.appendChild(createMovieCard(movie, true));
     });
   }
@@ -203,7 +173,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (savedMovies.length === 0) {
       recReasonEl.textContent =
-        "Favorite a movie above to unlock recommendations tailored to your taste!";
+        "Select a movie(s) above to get recommendations based on your favorite genres.";
       return;
     }
 
@@ -230,13 +200,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
     recReasonEl.textContent = `Because you like ${topGenres.join(", ")}:`;
 
-    //displays message if all movies are favorited
-    if (recommendations.length === 0) {
-      recGrid.innerHTML =
-        '<p class="empty-msg">You\'ve already favorited all movies matching your top genres!</p>';
-      return;
-    }
-
     recommendations.forEach(({ movie, matchedGenres }) => {
      
       const isSelectable = movie.category !== "soon";
@@ -256,6 +219,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderRecommendations();
   }
 
-  renderGenreButtons();
   renderAll();
 });

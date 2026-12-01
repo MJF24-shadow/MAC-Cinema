@@ -76,6 +76,7 @@ const moviesNowShowing = [
         title: 'Project Hail Mary',
         genre: 'Sci-Fi',
         image: 'images/hail-mary.jpg',
+        trailer: 'https://youtu.be/m08TxIsFTRI?si=G6EGtdxjOAYRrCFl'
       },
 
       {
@@ -83,6 +84,7 @@ const moviesNowShowing = [
         title: 'The Super Mario Galaxy Movie',
         genre: 'Animation',
         image: 'images/mario-galaxy.jpg',
+        trailer: 'https://youtu.be/FdL2GorGdKc?si=V71KRuv6fVEqZVW9'
       },
 
       {
@@ -90,6 +92,7 @@ const moviesNowShowing = [
         title: 'Michael',
         genre: 'Music/Drama',
         image: 'images/michael.jpg',
+        trailer: 'https://youtu.be/AuYmKbtnmEA?si=h8j4whWQEj_94TAM'
       },
 
       {
@@ -97,6 +100,7 @@ const moviesNowShowing = [
         title: 'Obsession',
         genre: 'Horror',
         image: 'images/obsession.jpg',
+        trailer: 'https://youtu.be/gMC8kkwbIQQ?si=MR-sks---xbtK89c'
       },
 
       {
@@ -104,6 +108,7 @@ const moviesNowShowing = [
         title: 'Star Wars: The Mandalorian and Grogu',
         genre: 'Sci-Fi/Adventure',
         image: 'images/mando.jpg',
+        trailer: 'https://youtu.be/IHWlvwu8t1w?si=B6tH40BWzsT0Y0R0'
       },
 
       {
@@ -111,6 +116,7 @@ const moviesNowShowing = [
         title: 'Backrooms',
         genre: 'Sci-Fi/Horror',
         image: 'images/backrooms.jpg',
+        trailer: 'https://youtu.be/0HjdiohVOik?si=b6Fr1aP6b9OyJn1j'
       },
 
       {
@@ -118,6 +124,7 @@ const moviesNowShowing = [
         title: 'The Odyssey',
         genre: 'Action/Adventure',
         image: 'images/odyssey.jpg',
+        trailer: 'https://youtu.be/f_bKjZeJBBI?si=_KVqZ5BqcUpExLeW'
       },
 
       {
@@ -125,6 +132,7 @@ const moviesNowShowing = [
         title: 'Spider-Man: Brand New Day',
         genre: 'Action/Superhero',
         image: 'images/spider-man.jpg',
+        trailer: 'https://youtu.be/8TZMtslA3UY?si=mlOPIxDgSAT7qnh6'
       },
 
       {
@@ -132,6 +140,7 @@ const moviesNowShowing = [
         title: 'Forgotten Island',
         genre: 'Animation',
         image: 'images/island.jpg',
+        trailer: 'https://youtu.be/a8RHqN93qfo?si=XzHL4vs-59Y2JP_r'
       },
 
       {
@@ -139,6 +148,7 @@ const moviesNowShowing = [
         title: 'Wild Horse Nine',
         genre: 'Comedy/Thriller',
         image: 'images/wild-horse.jpg',
+        trailer: 'https://youtu.be/Haw_sznA5aQ?si=MSRPVMTU2R1agGYc'
       }
 
     ]

@@ -6,6 +6,7 @@
         <link href="styles.css" rel="stylesheet">
 
         <script src="movie-data.js" defer></script>
+        <script src="nav.js" defer></script>
         <script src="auth.js" defer></script>
         <script src="favorites.js" defer></script> <!-- loads external JavaScript file -->
 
@@ -22,9 +23,11 @@
             <nav>
                 <ul>
                     <li><a href="index.html">Movies</a></li>
-                    <li><a href="favorites.html">Favorites</a></li>
-                    <li><a href="login.html">Account</a></li>
-                    <li><a href="account.html">Settings</a></li>
+                    <li><a href="favorites.html" data-auth="true" hidden>Favorites</a></li>
+                    <li><a href="account.html" data-auth="true" hidden>Profile</a></li>
+                    <li><a href="login.html" data-guest="true">Account</a></li>
+                    
+                    
                 </ul>
             </nav>
         </header> <!-- end of header-->
@@ -34,11 +37,8 @@
             <!-- GENRE FILTER AND MOVIE BROWSER -->
             <div id="favorites-error-message" class="auth-error-msg" hidden></div>
             <section class="favorites-section">
-                <h2>Select Your Favorites Movies</h2>
-                <p class="section-subtitle">Filter by genre and save movies to get personalized recommendations.</p>
-
-                <!-- Genre Filter Buttons (populated dynamically from movie-data.js) -->
-                <div id="genre-filters" class="genre-filter-bar" role="group" aria-label="Filter movies by genre"></div>
+                <h2>Movie Catalog</h2>
+                <p class="section-subtitle">Select your favorite movies and find out what to watch next!</p>
                 
                 <!-- Filtered Movie Cards -->
                 <div id="browse-movies-grid" class="favorites-grid"></div>
@@ -53,7 +53,7 @@
             <!-- 3. GENRE-BASED RECOMMENDATIONS -->
             <section class="favorites-section">
                 <h2>Recommended For You</h2>
-                <p id="rec-reason" class="section-subtitle">Favorite a movie above to unlock recommendations tailored to your taste!</p>
+                <p id="rec-reason" class="section-subtitle">Select a movie(s) above to get recommendations based on your favorite genres.</p>
                 <div id="recommendations-grid" class="favorites-grid" aria-live="polite"></div>
             </section>
                 
