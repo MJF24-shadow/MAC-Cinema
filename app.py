@@ -7,7 +7,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 # Serve HTML, CSS, JS, and images directly from the project root folder
 app = Flask(__name__, static_folder=".", static_url_path="")
-app.secret_key = "mac-cinema-soen287-secret-key-change-in-prod"
+app.secret_key = os.environ.get("SECRET_KEY", "dev-fallback-secret-key")
 
 DATA_DIR = "data"
 USERS_FILE = os.path.join(DATA_DIR, "users.json")
@@ -105,7 +105,7 @@ def register():
         "firstName": first_name,
         "lastName": last_name,
         "email": email,
-        "passwordHash": generate_password_hash(password, method="pbkdf2:sha256"),
+        "passwordHash": generate_password_hash(password, method="pbkdf2:sha256"), # hashes password for security
         "favorites": [],
     }
     users.append(new_user)
@@ -138,7 +138,7 @@ def logout():
 
 
 # ---------------------------------------------------------
-# Account Settings CRUD (Read, Update Profile, Update Password)
+# Account Settings CRUD (Read, Update Profile, Update Password, Delete Account)
 # ---------------------------------------------------------
 @app.get("/api/account")
 def get_account():
@@ -217,12 +217,28 @@ def update_password():
     users = read_json(USERS_FILE)
     for u in users:
         if u["id"] == user["id"]:
-            u["passwordHash"] = generate_password_hash(new_pass, method="pbkdf2:sha256")
+            u["passwordHash"] = generate_password_hash(new_pass, method="pbkdf2:sha256") # hashes password for security
             break
 
     write_json(USERS_FILE, users)
     return jsonify({"message": "Password updated successfully!"}), 200
 
+
+@app.delete("/api/account")
+def delete_account():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "Not authenticated."}), 401
+
+    users = read_json(USERS_FILE)
+    updated_users = [u for u in users if u["id"] != user_id]
+
+    if len(updated_users) == len(users):
+        return jsonify({"error": "User not found."}), 404
+
+    write_json(USERS_FILE, updated_users)
+    session.clear()
+    return jsonify({"message": "Account deleted successfully."}), 200
 
 # ---------------------------------------------------------
 # User-Scoped Favorites API

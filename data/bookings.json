@@ -63,31 +63,6 @@
     "totalPrice": 14.0
   },
   {
-    "id": "bk_1796164219393",
-    "userId": null,
-    "movieId": "clayface",
-    "movieTitle": "Clayface",
-    "showtime": "18:30",
-    "seats": [
-      "I8",
-      "I9"
-    ],
-    "customerEmail": "fvffvf@xn--fgfg-epa.com",
-    "totalPrice": 28.0
-  },
-  {
-    "id": "bk_1796164570012",
-    "userId": null,
-    "movieId": "clayface",
-    "movieTitle": "Clayface",
-    "showtime": "18:30",
-    "seats": [
-      "I10"
-    ],
-    "customerEmail": "asdasds@dfdf12.com",
-    "totalPrice": 14.0
-  },
-  {
     "id": "bk_1796166348304",
     "userId": "usr_1796052013897",
     "movieId": "clayface",

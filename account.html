@@ -31,6 +31,8 @@
         </header> <!-- end of header-->
         
         <main> <!--start of main-->
+
+            <!--PROFILE INFORMATION WITH UPDATE FEATURES-->
             <form id="profile-form" method="post" novalidate>
                 <div class="account-form">
                     <h2>Profile Information</h2>
@@ -60,6 +62,7 @@
                 </div>
             </form>
 
+            <!--PASSWORD UPDATE SECTION-->
             <form id="password-form" method="post" novalidate>
                 <div class="account-form">
                     <h2>Change Password</h2>
@@ -87,12 +90,19 @@
                     <button type="submit" class="passwordbtn">Update Password</button>
                 </div>
 
+                <!-- LOGOUT LINK -->
+                <div class="signout">
+                    <p><a href="login.html" id="logout-link">Sign Out</a></p>
+                </div>
+
             </form>
 
-            <!-- LOGOUT / BACK TO MAIN MENU LINK -->
-            <div class="signout">
-                <p><a href="index.html">Back to Main Menu</a> | <a href="login.html" id="logout-link">Sign Out</a></p>
-            </div>
+            <!-- DELETE ACCOUNT SECTION -->
+            <section class="danger-zone" aria-labelledby="delete-heading">
+                <h2 id="delete-heading">Delete Account</h2>
+                <p>Permanently remove your profile and saved favorites. This action cannot be undone.</p>
+                <button type="button" id="delete-account-btn" class="danger-btn">Delete My Account</button>
+            </section>
 
         </main> <!--end of main-->
         

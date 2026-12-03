@@ -293,6 +293,34 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         }
     }
+
+    // Delete Accout Handler
+    const deleteAccountBtn = document.getElementById("delete-account-btn");
+    if (deleteAccountBtn) {
+        deleteAccountBtn.addEventListener("click", async () => {
+            const confirmed = window.confirm(
+                "Are you sure you want to permanently delete your account? This cannot be undone."
+            );
+            
+            if (!confirmed) return;
+            
+            try {
+                const res = await fetch("/api/account", {
+                    method: "DELETE",
+                    credentials: "same-origin" });
+                    
+                    if (res.ok) {
+                        window.location.href = "index.html";
+                    } else {
+                        const data = await res.json();
+                        alert(data.error || "Could not delete account.");
+                    }
+                } catch (err) {
+                    alert("Server error while deleting account.");
+                }
+            });
+        }
+
     
 
     // LOGOUT HANDLER
