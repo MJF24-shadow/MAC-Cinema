@@ -1,3 +1,4 @@
+// dynamically validates login, registration, profile update, and password update forms and fetches data from Flask backend
 document.addEventListener("DOMContentLoaded", async () => {
 
     // RegEx for email and password
@@ -140,7 +141,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return; // stops execution if invalid data
             }
 
-            // TODO FOR FLASK
+            // FLASK
             try {
                 const res = await fetch("/api/register", {
                     method: "POST",
@@ -294,7 +295,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    // Delete Accout Handler
+    // Delete Account Handler
     const deleteAccountBtn = document.getElementById("delete-account-btn");
     if (deleteAccountBtn) {
         deleteAccountBtn.addEventListener("click", async () => {
@@ -320,8 +321,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             });
         }
-
-    
 
     // LOGOUT HANDLER
     const logoutLink = document.getElementById("logout-link");

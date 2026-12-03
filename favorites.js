@@ -1,3 +1,4 @@
+// dynamically generates movie cards for favorites and recommendations, and saves favorites to the signed-in user's account via Flask backend
 document.addEventListener("DOMContentLoaded", async () => {
   
   // DOM elements references

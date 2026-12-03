@@ -1,3 +1,4 @@
+// dynamically changes navigation links based on user authentication status
 document.addEventListener("DOMContentLoaded", async () => {
     const authLinks = document.querySelectorAll('[data-auth="true"]');
     const guestLinks = document.querySelectorAll('[data-guest="true"]');

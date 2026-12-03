@@ -1,5 +1,4 @@
-// generates showtimes, theater map and booking form for selected movie
-
+// dynamically generates showtimes, theater map and booking form for selected movie, and saves booking to the signed-in user's account via Flask backend
 document.addEventListener("DOMContentLoaded", async () => {
     // reads movie parameter from url (ex: movie=clayface)
     const parameters = new URLSearchParams(window.location.search);
