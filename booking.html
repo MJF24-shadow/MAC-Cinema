@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
     <head> <meta charset="UTF-8">
-        <title>MAC Cinema</title>
+        <title>Booking | MAC Cinema</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link href="styles.css" rel="stylesheet">
 
+        <!-- loads external JavaScript files -->
         <script src="movie-data.js" defer></script>
-        <script src="nav.js" defer></script> <!-- loads external JavaScript file -->
+        <script src="nav.js" defer></script> 
         <script src="booking.js" defer></script>
     </head>
 
@@ -83,7 +84,7 @@
                     
                     <div class="form-group">
                         <label for="customer-email">Email Address*</label>
-                        <input type="email" id="customer-email" name="customerEmail" placeholder="jsmith123@email.com" autocomplete="email" required>
+                        <input type="email" id="customer-email" name="customerEmail" autocomplete="email" required>
                     </div>
                     
                     <div id="error-message" class="error-banner" role="alert" hidden></div>

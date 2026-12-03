@@ -23,7 +23,9 @@
     "passwordHash": "pbkdf2:sha256:1000000$znnGjk4vKISzKqNt$3eee0cfad773416c0dc577fa49db1c77db6f859bda406fcecd24d88e44134eed",
     "favorites": [
       "spider-man",
-      "michael"
+      "mando",
+      "hail-mary",
+      "godzilla"
     ]
   }
 ]

@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
     <head> <meta charset="UTF-8">
-        <title>Favorite Movies</title>
+        <title>Favorites | MAC Cinema</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link href="styles.css" rel="stylesheet">
 
+        <!-- loads external JavaScript files -->
         <script src="movie-data.js" defer></script>
         <script src="nav.js" defer></script>
         <script src="auth.js" defer></script>
-        <script src="favorites.js" defer></script> <!-- loads external JavaScript file -->
+        <script src="favorites.js" defer></script> 
 
     </head>
 
@@ -44,13 +45,13 @@
                 <div id="browse-movies-grid" class="favorites-grid"></div>
             </section>
             
-            <!-- 2. USER'S SAVED FAVORITES -->
+            <!-- USER'S SAVED FAVORITES -->
              <section class="favorites-section">
                 <h2>My Saved Favorites (<span id="fav-count">0</span>)</h2>
                 <div id="saved-favorites-grid" class="favorites-grid" aria-live="polite"></div>
             </section>
             
-            <!-- 3. GENRE-BASED RECOMMENDATIONS -->
+            <!-- GENRE-BASED RECOMMENDATIONS -->
             <section class="favorites-section">
                 <h2>Recommended For You</h2>
                 <p id="rec-reason" class="section-subtitle">Select a movie(s) above to get recommendations based on your favorite genres.</p>
