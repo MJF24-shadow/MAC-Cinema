@@ -6,7 +6,6 @@ Course: SOEN 287, section Q
 **Description**
 MAC Cinema is a booking website application that allows users to book seats for a movie at a scheduled showtime. Landing on the main page, movies currently being shown in theatres are showcased as well as those that are coming soon. Guests and signed-in users can view showtimes options to accommodate to their availability and pick which seats to take via an interactive theatre map (based on the J.A DeSève Cinema room). To cater to a moviegoer’s personal taste, they can add favorite movies to their profile and instantly get recommendations based on their preferred genres. To gain access to these features, users must sign into their account or create one. Any personal information they provide can be updated and modified at any time. They can also delete their account completely.
 
-
 **Tech Stack**
 - Front end: semantic HTML5; responsive CSS, JavaScript with dynamic client side
 - Back end: Python and Flask 
@@ -26,3 +25,7 @@ MAC Cinema is a booking website application that allows users to book seats for 
 - Set a secret key environment variable for Flask session: export SECRET_KEY="replace-with-a-random-secret-key"
 - Start the server: python app.py
 - Visit http://127.0.0.1:5000 in web browser
+
+**Image credits**
+- Movie posters: IMDb and The Movie Database (TMDB)
+- App logo: Pngtree

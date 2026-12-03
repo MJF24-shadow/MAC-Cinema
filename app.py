@@ -308,14 +308,16 @@ def create_booking():
         return jsonify({"error": "Please enter a valid email address."}), 400
 
     # Enforce account email match when signed in (and block guests from using registered emails)
-    users = read_json(USERS_FILE)
     user_id = session.get("user_id")
-    if user_id:
-        current_user = next((u for u in users if u["id"] == user_id), None)
-        if current_user and customer_email != current_user["email"].lower():
-            return jsonify({"error": "Signed-in users must book using their account email."}), 403
-    elif any(u["email"].lower() == customer_email for u in users):
-        return jsonify({"error": "This email belongs to a registered account. Please sign in to book."}), 403
+    if not user_id:
+        return jsonify({"error": "You must be signed in to book tickets."}), 401
+
+    users = read_json(USERS_FILE)
+    current_user = next((u for u in users if u["id"] == user_id), None)
+    if not current_user:
+        return jsonify({"error": "Account not found. Please sign in again."}), 401
+    if customer_email != current_user["email"].lower():
+        return jsonify({"error": "Signed-in users must book using their account email."}), 403
 
 
     bookings = read_json(BOOKINGS_FILE)
@@ -334,6 +336,7 @@ def create_booking():
         }), 409
 
     # Calculate true price on the server
+    unique_seats = sorted(set(seats))  # Prevents duplicate seat entries
     movie_info = MOVIES[movie_id]
     new_booking = {
         "id": f"bk_{int(time.time() * 1000)}",
@@ -341,9 +344,9 @@ def create_booking():
         "movieId": movie_id,
         "movieTitle": movie_info["title"],
         "showtime": showtime,
-        "seats": sorted(seats),
+        "seats": unique_seats,
         "customerEmail": customer_email,
-        "totalPrice": round(len(seats) * movie_info["price"], 2),
+        "totalPrice": round(len(unique_seats) * movie_info["price"], 2),
     }
 
     bookings.append(new_booking)
@@ -354,4 +357,4 @@ def create_booking():
 
 if __name__ == "__main__":
     init_storage()
-    app.run(debug=True, port=5000)
+    app.run(debug=False, port=5000)
