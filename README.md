@@ -19,7 +19,7 @@ MAC Cinema is a booking website application that allows users to book seats for 
 - Showtime and seat selection with booking form
 
 **Setup/Run Instructions**
-- Clone the git repository (URL)
+- Clone the git repository (https://github.com/MJF24-shadow/MAC-Cinema.git)
 - Create and activate a virtual environment: python3 -m venv .venv, then source .venv/bin/activate
 - Install dependencies: pip install -r requirements.txt
 - Set a secret key environment variable for Flask session: export SECRET_KEY="replace-with-a-random-secret-key"
